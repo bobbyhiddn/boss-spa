@@ -1,0 +1,63 @@
+[project]
+title = Boss Spa
+version = 0.0.1
+write_log = 0
+compress_archive = 1
+publisher = bobbyhiddn
+developer = bobbyhiddn
+dependencies#0 =
+
+[bootstrap]
+main_collection = /main/collections/floor_1.collectionc
+render = /builtins/render/default.renderc
+
+[script]
+shared_state = 1
+
+[display]
+width = 720
+height = 1280
+high_dpi = 1
+samples = 0
+fullscreen = 0
+update_frequency = 60
+swap_interval = 1
+display_profiles = /builtins/render/default.display_profilesc
+dynamic_orientation = 0
+
+[physics]
+type = 2D
+gravity_y = -10.0
+
+[input]
+game_binding = /input/game.input_bindingc
+use_accelerometer = 0
+
+[sound]
+master_gain = 1.0
+
+[resource]
+max_resources = 1024
+
+[graphics]
+default_texture_min_filter = linear
+default_texture_mag_filter = linear
+
+[android]
+package = studio.bobbyhiddn.bossspa
+minimum_sdk_version = 23
+target_sdk_version = 34
+
+[ios]
+bundle_identifier = studio.bobbyhiddn.bossspa
+launch_screen = /builtins/manifests/ios/LaunchScreen.storyboardc
+
+[osx]
+bundle_identifier = studio.bobbyhiddn.bossspa
+
+[engine]
+# Defold 1.11+ required for current API surface used by skills bundle
+run_while_iconified = 0
+
+[library]
+include_dirs =

@@ -1,0 +1,25 @@
+# Defold build artifacts
+build/
+.internal/
+.editor_settings
+.lock
+
+# OS noise
+.DS_Store
+Thumbs.db
+
+# Editor noise
+.vscode/
+.idea/
+*.swp
+*~
+
+# Local Claude settings (per-machine, not project-wide policy)
+.claude/settings.local.json
+.claude/.cache/
+
+# Vendored upstream clones (we copy files in, do not track the clone itself)
+/vendor/
+
+# AI-generated avatar work-in-progress
+assets/avatars/_drafts/
