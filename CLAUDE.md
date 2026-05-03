@@ -53,3 +53,34 @@ When in doubt, mirror these reference files:
 - Don't add cross-component coupling. If two components need to talk, they do it via `msg.post()`.
 - Don't put gameplay logic in primitives (`.go` files). Those are bare-bones templates. Logic lives in `.script` components.
 - Don't `git add -A`. Add specific files. The repo is small and the agent should know exactly what changed.
+
+## Dev workflow / playtesting
+
+The Defold Dev App is **no longer on the iOS App Store** (Apple pulled developer/sandbox utility apps under their guideline tightening). Don't suggest it. The current path is:
+
+**Daily inner loop (fastest):**
+- **Desktop preview** — Defold editor's "Build → Run (HTML5/Native)" on Mac. Sub-second iteration. Use this for logic, balance, dialogue iteration. ~95% of work happens here.
+- **iOS Simulator** — Bundle for iOS Simulator (no signing required) when you need to verify touch input, layout on device dimensions, or platform-specific code paths. Faster than physical device for daily UI work.
+
+**Weekly device pass (feel checks):**
+- **Custom dev app build** — Project → Bundle → iOS Application → enable dev variant / hot reload. Produces a `.ipa` of *Boss Spa* preconfigured as a dev app.
+- Sideload via Xcode → Window → Devices and Simulators → drag `.ipa` to device.
+- Sign with free Apple ID (7-day cert, reinstall weekly) or paid Developer ($99/yr, 1-year cert).
+- Once installed, editor pushes script-level hot reload over WiFi.
+
+**Weekly+ release pass (verification only):**
+- **TestFlight** — for things that need a real signed release build:
+  - IAP flow verification (StoreKit needs signed build + sandbox account)
+  - Push notification testing (APNs cert path)
+  - Native extension validation (`extension-iap`, `extension-firebase`, `extension-admob`, `extension-gpgs`)
+  - App Store metadata + privacy manifest validation
+  - External playtester distribution
+- Existing TestFlight automation handles the upload pipeline.
+
+**Android equivalent:**
+- Defold Dev App APK is at defold.com/manuals/dev-app — sideload via `adb install` with USB debugging enabled. Or build your own via Bundle → Android → dev variant.
+
+**Never:**
+- Don't recommend the Defold Dev App from iOS App Store. It's not there.
+- Don't use TestFlight for daily iteration — too slow, wastes your existing automation budget on the wrong loop.
+- Don't ship a debug-variant build to TestFlight — make sure release variant is set before bundling for distribution.
