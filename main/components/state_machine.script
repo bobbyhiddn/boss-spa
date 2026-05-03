@@ -1,0 +1,70 @@
+--- state_machine.script
+-- The four-state ladder component. Attach to any primitive that has a "comfort
+-- trajectory" — customers, adventurers, miniboss tenants. Drives the aura icon,
+-- sprite tint, and emits messages when the state changes so siblings (dialogue,
+-- service_consumer, conversion_animator) can react.
+--
+-- Future agent: implement the four-state ladder per .claude/skills/boss-spa/state-machine.md.
+-- Reference asymmetry:
+--    monster   ladder: tense -> uncomfortable -> relaxed -> blissful
+--    adventurer ladder: tense -> confused      -> relaxed -> blissful
+-- The middle state differs intentionally; visual treatment differs too.
+--
+-- Mirror this file when adding new state-machine-bearing primitives. Keep all
+-- transitions data-driven so state-modifier customers (boss creatures with
+-- multi-track machines) can compose ladders rather than hardcoding new ones.
+
+go.property("ladder_kind", hash("monster"))   -- hash("monster") | hash("adventurer")
+go.property("initial_state", hash("tense"))
+
+-- ---------------------------------------------------------------------------
+-- Lifecycle
+-- ---------------------------------------------------------------------------
+
+function init(self)
+    self.state = self.initial_state
+    self.previous_state = nil
+    self.transition_t = 0     -- seconds since last transition; aura uses this
+    -- TODO(skill: state-machine.md, step 1):
+    --   * load the ladder definition matching `self.ladder_kind` from
+    --     `main/components/lib/state_ladders.lua`
+    --   * subscribe to whatever satisfaction events service_consumer emits
+    --   * post initial state to siblings so the aura indicator paints right
+    -- self.ladder = require("main.components.lib.state_ladders")[self.ladder_kind]
+    -- msg.post("#aura_indicator", "state_changed", { to = self.state })
+end
+
+function update(self, dt)
+    self.transition_t = self.transition_t + dt
+    -- TODO(skill: state-machine.md, step 2):
+    --   tick patience / comfort decay. State transitions happen here when
+    --   thresholds cross. Don't poll siblings — let them push satisfaction
+    --   events in via on_message and accumulate locally.
+end
+
+function on_message(self, message_id, message, sender)
+    -- TODO(skill: state-machine.md, step 3):
+    --   handle:
+    --     hash("satisfaction_delta") -- {amount = 0.1}     from service_consumer
+    --     hash("threat_arrived")     -- {source = ...}     from raid_director
+    --     hash("force_state")        -- {state = hash(..)} debug / scripted scenes
+    --
+    --   transition rule of thumb: NEVER skip states upward (tense -> blissful
+    --   directly is wrong); skipping downward is allowed (blissful -> tense
+    --   on threat). The four-state ladder is a soft-lock-prevention contract.
+end
+
+function final(self)
+    -- TODO(skill: state-machine.md, step 4):
+    --   release any timers, cancel tweens. Defold cleans up component handles
+    --   automatically; the cleanup here is for Lua-side tables only.
+end
+
+-- ---------------------------------------------------------------------------
+-- Future-agent note
+--
+-- Adding a state-modifier customer type (e.g. a creature whose presence pushes
+-- nearby customers down one state) is a SKILL, not a code edit here. Read
+-- .claude/skills/boss-spa/state-machine.md, section "State-modifier customers"
+-- before touching this file again.
+-- ---------------------------------------------------------------------------
