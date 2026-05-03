@@ -56,31 +56,49 @@ When in doubt, mirror these reference files:
 
 ## Dev workflow / playtesting
 
-The Defold Dev App is **no longer on the iOS App Store** (Apple pulled developer/sandbox utility apps under their guideline tightening). Don't suggest it. The current path is:
+**Operator constraint: Linux + Windows only, NO Mac.** This eliminates the entire macOS-dependent iOS toolchain (Xcode, iOS Simulator, local codesign). Plan the workflow around this.
 
-**Daily inner loop (fastest):**
-- **Desktop preview** — Defold editor's "Build → Run (HTML5/Native)" on Mac. Sub-second iteration. Use this for logic, balance, dialogue iteration. ~95% of work happens here.
-- **iOS Simulator** — Bundle for iOS Simulator (no signing required) when you need to verify touch input, layout on device dimensions, or platform-specific code paths. Faster than physical device for daily UI work.
+**Daily inner loop = Android-first + desktop preview.**
 
-**Weekly device pass (feel checks):**
-- **Custom dev app build** — Project → Bundle → iOS Application → enable dev variant / hot reload. Produces a `.ipa` of *Boss Spa* preconfigured as a dev app.
-- Sideload via Xcode → Window → Devices and Simulators → drag `.ipa` to device.
-- Sign with free Apple ID (7-day cert, reinstall weekly) or paid Developer ($99/yr, 1-year cert).
-- Once installed, editor pushes script-level hot reload over WiFi.
+1. **Desktop preview** — Defold editor runs natively on Linux and Windows. **Project → Build → Run** opens the game on your dev machine in seconds. This is where ~95% of iteration happens: logic, balance, dialogue, card animations, save/load, mini-game prototyping.
 
-**Weekly+ release pass (verification only):**
-- **TestFlight** — for things that need a real signed release build:
-  - IAP flow verification (StoreKit needs signed build + sandbox account)
-  - Push notification testing (APNs cert path)
-  - Native extension validation (`extension-iap`, `extension-firebase`, `extension-admob`, `extension-gpgs`)
-  - App Store metadata + privacy manifest validation
-  - External playtester distribution
-- Existing TestFlight automation handles the upload pipeline.
+2. **Android device with Defold Dev App** — for touch fidelity and "feel" checks:
+   - Download the Defold Dev App APK from `defold.com/manuals/dev-app/`
+   - Enable USB debugging on the phone (Developer Options)
+   - Install via `adb install defold-dev-app.apk` (one time)
+   - Phone + dev machine on the same WiFi network
+   - In editor: **Project → Build → Target = your phone** (auto-discovers via Bonjour over WiFi)
+   - Hot reload pushes script changes in 2–5 seconds
+   - This is your daily mobile iteration loop. It's fast.
 
-**Android equivalent:**
-- Defold Dev App APK is at defold.com/manuals/dev-app — sideload via `adb install` with USB debugging enabled. Or build your own via Bundle → Android → dev variant.
+3. **Or build your own Android dev APK** — `Project → Bundle → Android → Variant: debug` if you want a Boss-Spa-branded dev app instead of the generic one. Same hot-reload behavior.
+
+**iOS is TestFlight-only without a Mac.** This is a hard constraint of the Apple ecosystem.
+
+- You **cannot** run the iOS Simulator (macOS-only).
+- You **cannot** sideload via Xcode (macOS-only).
+- You **cannot** locally codesign an `.ipa` (codesign tool is macOS-only).
+- The Defold editor on Linux/Windows can produce iOS bundles via the cloud build server, but those bundles still need to be **signed** somewhere. Signing requires either a macOS machine or a cloud CI service running on macOS runners.
+
+**Practical iOS path:**
+- Use existing TestFlight automation (cloud CI on macOS runners — Codemagic, GitHub Actions with `macos-latest`, Bitrise, Xcode Cloud, or similar) for **all** iOS builds.
+- Cadence: weekly TestFlight pass for iOS verification, plus an extra pass before any iOS-specific feature or store-related milestone (IAP, push, privacy manifest).
+- Validate everything possible on Android first, where iteration is fast.
+- iOS-specific bugs surface on TestFlight builds — accept the slower loop for that platform.
+
+**TestFlight is for verification-only, NOT iteration:**
+- IAP flow verification (StoreKit needs signed build + sandbox account)
+- Push notification testing (APNs cert path)
+- Native extension validation (`extension-iap`, `extension-firebase`, `extension-admob`, `extension-gpgs`)
+- App Store metadata + privacy manifest validation
+- External playtester distribution
+- iOS-specific bug confirmation (input quirks, perf, layout)
+
+**Long-term option to consider:** if iOS becomes the primary monetization target, a used Mac mini M1 (~$400–500) unlocks the iOS Simulator + custom dev-app sideload loop. Until then, ship Android-first and treat iOS as a port that goes through the TestFlight pipeline.
 
 **Never:**
-- Don't recommend the Defold Dev App from iOS App Store. It's not there.
-- Don't use TestFlight for daily iteration — too slow, wastes your existing automation budget on the wrong loop.
-- Don't ship a debug-variant build to TestFlight — make sure release variant is set before bundling for distribution.
+- Don't recommend the Defold Dev App from iOS App Store — it was pulled by Apple, and even if it weren't, the operator can't iterate on iOS without a Mac.
+- Don't recommend Xcode, iOS Simulator, or any macOS-only tool to this operator.
+- Don't recommend TestFlight for daily iteration — it's the wrong loop, especially at iOS's slow build cadence.
+- Don't ship a debug-variant build to TestFlight — set release variant before bundling for distribution.
+- Don't `git add -A` on builds; Defold output dirs are gitignored but be deliberate.
